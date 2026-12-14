@@ -40,7 +40,6 @@
 }
 
 html {
-  scroll-behavior: smooth;
   font-size: 16px;
 }
 
@@ -746,16 +745,12 @@ textarea {
   position: absolute;
   top: -1px;
   left: 0;
-  right: 1.75rem;
+  right: 0;
   height: 2px;
   background-color: var(--accent);
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.principle-card:last-child::before {
-  right: 0;
+  transition: transform 480ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 
 .story-principles.is-visible .principle-card {
@@ -776,11 +771,11 @@ textarea {
 }
 
 .story-principles.is-visible .principle-card:nth-child(2)::before {
-  transition-delay: 160ms;
+  transition-delay: 440ms;
 }
 
 .story-principles.is-visible .principle-card:nth-child(3)::before {
-  transition-delay: 320ms;
+  transition-delay: 880ms;
 }
 
 .principle-card:not(:first-child) {
@@ -1047,33 +1042,38 @@ textarea {
 .site-footer {
   background-color: var(--bg-ink);
   color: var(--ink-on-dark);
-  padding-block: clamp(3.5rem, 6vw, 5rem) 2rem;
+  padding-block: clamp(4rem, 7vw, 6rem) 2.25rem;
+}
+
+.site-footer.reveal {
+  transform: translateY(32px);
+  transition: opacity 1300ms ease, transform 1400ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .footer-top {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  flex-wrap: wrap;
-  gap: 2.5rem;
-  padding-bottom: 3rem;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2.75rem;
+  padding-bottom: 3.25rem;
   border-bottom: 1px solid var(--border-dark);
 }
 
 .footer-wordmark {
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: clamp(2.8rem, 7vw, 5.5rem);
+  font-size: clamp(3rem, 8vw, 6.25rem);
   line-height: 0.9;
-  letter-spacing: -0.06em;
+  letter-spacing: -0.07em;
   opacity: 0;
-  transform: translateY(26px);
-  transition: opacity 700ms ease, transform 750ms cubic-bezier(0.16, 1, 0.3, 1), letter-spacing 850ms cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translateY(44px) scale(0.96);
+  transition: opacity 1500ms ease 180ms, transform 1600ms cubic-bezier(0.16, 1, 0.3, 1) 180ms, letter-spacing 1800ms cubic-bezier(0.16, 1, 0.3, 1) 180ms;
 }
 
 .site-footer.is-visible .footer-wordmark {
   opacity: 1;
-  transform: translateY(0);
+  transform: translateY(0) scale(1);
   letter-spacing: -0.04em;
 }
 
@@ -1085,7 +1085,17 @@ textarea {
 
 .footer-links-grid {
   display: flex;
-  gap: clamp(2.5rem, 5vw, 5rem);
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: clamp(2.5rem, 6vw, 5.5rem);
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 1100ms ease 480ms, transform 1100ms cubic-bezier(0.16, 1, 0.3, 1) 480ms;
+}
+
+.site-footer.is-visible .footer-links-grid {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .footer-col-label {
@@ -1119,6 +1129,12 @@ textarea {
   flex-wrap: wrap;
   gap: 1rem;
   padding-top: 1.5rem;
+  opacity: 0;
+  transition: opacity 1000ms ease 650ms;
+}
+
+.site-footer.is-visible .footer-bottom {
+  opacity: 1;
 }
 
 .footer-bottom .mono-tag {
