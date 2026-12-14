@@ -1046,8 +1046,8 @@ textarea {
 }
 
 .site-footer.reveal {
-  transform: translateY(32px);
-  transition: opacity 1300ms ease, transform 1400ms cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translate3d(0, 20px, 0);
+  transition: opacity 650ms ease, transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .footer-top {
@@ -1065,16 +1065,16 @@ textarea {
   font-weight: 800;
   font-size: clamp(3rem, 8vw, 6.25rem);
   line-height: 0.9;
-  letter-spacing: -0.07em;
+  letter-spacing: -0.04em;
   opacity: 0;
-  transform: translateY(44px) scale(0.96);
-  transition: opacity 1500ms ease 180ms, transform 1600ms cubic-bezier(0.16, 1, 0.3, 1) 180ms, letter-spacing 1800ms cubic-bezier(0.16, 1, 0.3, 1) 180ms;
+  transform: translate3d(0, 24px, 0);
+  transition: opacity 750ms ease 100ms, transform 800ms cubic-bezier(0.16, 1, 0.3, 1) 100ms;
+  will-change: opacity, transform;
 }
 
 .site-footer.is-visible .footer-wordmark {
   opacity: 1;
-  transform: translateY(0) scale(1);
-  letter-spacing: -0.04em;
+  transform: translate3d(0, 0, 0);
 }
 
 .footer-wordmark sup {
@@ -1089,13 +1089,13 @@ textarea {
   flex-wrap: wrap;
   gap: clamp(2.5rem, 6vw, 5.5rem);
   opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 1100ms ease 480ms, transform 1100ms cubic-bezier(0.16, 1, 0.3, 1) 480ms;
+  transform: translate3d(0, 14px, 0);
+  transition: opacity 650ms ease 200ms, transform 650ms cubic-bezier(0.16, 1, 0.3, 1) 200ms;
 }
 
 .site-footer.is-visible .footer-links-grid {
   opacity: 1;
-  transform: translateY(0);
+  transform: translate3d(0, 0, 0);
 }
 
 .footer-col-label {
@@ -1130,7 +1130,7 @@ textarea {
   gap: 1rem;
   padding-top: 1.5rem;
   opacity: 0;
-  transition: opacity 1000ms ease 650ms;
+  transition: opacity 600ms ease 280ms;
 }
 
 .site-footer.is-visible .footer-bottom {
