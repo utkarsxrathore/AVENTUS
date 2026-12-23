@@ -167,6 +167,16 @@ textarea {
   border-color: var(--accent-hover);
 }
 
+.btn-outline-light {
+  background-color: transparent;
+  border-color: var(--border-dark);
+  color: var(--ink-on-dark);
+}
+.btn-outline-light:hover {
+  border-color: var(--ink-on-dark);
+  background-color: rgba(244, 241, 234, 0.08);
+}
+
 /* Utility Bar */
 .utility-bar {
   border-bottom: 1px solid var(--border-light);
@@ -357,14 +367,22 @@ textarea {
 
 /* HERO SECTION */
 .hero {
+  position: relative;
   padding-top: clamp(2.5rem, 5vw, 4.5rem);
   overflow-x: clip;
 }
 
 .hero-parallax {
+  position: relative;
+  z-index: 1;
   will-change: transform, opacity;
   transform: translate3d(0, var(--hero-shift, 0px), 0);
   opacity: var(--hero-opacity, 1);
+}
+
+.hero-h1 {
+  margin: 0;
+  font-weight: 500;
 }
 
 .hero-meta-row {
@@ -466,6 +484,52 @@ textarea {
   overflow: clip;
 }
 
+.capabilities-grid-bg {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(244, 241, 234, 0.08) 1px, transparent 1px);
+  background-size: 28px 28px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Scroll-Drawn SVG Divider */
+.svg-divider {
+  background-color: var(--bg-paper);
+  padding-block: 0.25rem;
+  color: var(--border-strong);
+  overflow: hidden;
+}
+
+.svg-divider svg {
+  display: block;
+  width: 100%;
+  height: 24px;
+}
+
+.svg-divider .divider-line {
+  stroke-dasharray: 600;
+  stroke-dashoffset: 600;
+  transition: stroke-dashoffset 950ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.svg-divider .divider-diamond {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.4) rotate(-45deg);
+  opacity: 0;
+  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1) 250ms, opacity 500ms ease 250ms;
+}
+
+.svg-divider.is-visible .divider-line {
+  stroke-dashoffset: 0;
+}
+
+.svg-divider.is-visible .divider-diamond {
+  transform: scale(1) rotate(0deg);
+  opacity: 1;
+}
+
 .capabilities-section > .container,
 .agency-section > .container,
 .inquiry-section > .container {
@@ -558,6 +622,23 @@ textarea {
   flex-direction: column;
   border-top: 1px solid var(--border-dark);
 }
+
+.discipline-list .discipline-row {
+  opacity: 0;
+  transform: translate3d(-16px, 0, 0);
+  transition: opacity 480ms ease, transform 520ms cubic-bezier(0.22, 1, 0.36, 1), background-color var(--transition), padding-left var(--transition);
+}
+
+.discipline-list.is-visible .discipline-row {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.discipline-list.is-visible .discipline-row:nth-child(2) { transition-delay: 70ms; }
+.discipline-list.is-visible .discipline-row:nth-child(3) { transition-delay: 140ms; }
+.discipline-list.is-visible .discipline-row:nth-child(4) { transition-delay: 210ms; }
+.discipline-list.is-visible .discipline-row:nth-child(5) { transition-delay: 280ms; }
+.discipline-list.is-visible .discipline-row:nth-child(6) { transition-delay: 350ms; }
 
 .discipline-row {
   position: relative;
@@ -791,6 +872,21 @@ textarea {
   color: var(--accent);
   display: block;
   margin-bottom: 0.65rem;
+}
+
+.industries-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem 2rem;
+  padding-top: 1.75rem;
+}
+
+.industries-list {
+  margin: 0;
+  font-size: 0.96rem;
+  color: var(--ink-secondary);
 }
 
 .principle-card h3 {
@@ -1157,7 +1253,128 @@ textarea {
   transform: translateY(0);
 }
 
-@media (prefers-reduced-motion: reduce) {
+/* Dedicated Service Subpages */
+.service-hero {
+  padding-block: clamp(3rem, 6vw, 5.5rem);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.breadcrumb-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.breadcrumb-nav a:hover {
+  color: var(--accent);
+}
+
+.service-hero-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.4rem, 5.8vw, 4.75rem);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  margin: 0 0 1.5rem;
+  max-width: 18ch;
+}
+
+.service-hero-lead {
+  font-size: clamp(1.05rem, 1.35vw, 1.25rem);
+  color: var(--ink-secondary);
+  max-width: 58ch;
+  margin: 0 0 2.25rem;
+}
+
+.service-details-band {
+  padding-block: clamp(3.5rem, 6vw, 5.5rem);
+  background-color: var(--bg-stone);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.service-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(2rem, 4vw, 4rem);
+  align-items: start;
+}
+
+.service-card-box {
+  background-color: var(--bg-paper);
+  border: 1px solid var(--border-strong);
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.service-card-box h2 {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  margin: 0.65rem 0 1rem;
+}
+
+.service-bullet-list {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.65rem;
+  color: var(--ink-secondary);
+}
+
+.faq-band {
+  padding-block: clamp(3.5rem, 6vw, 5.5rem);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.faq-list {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 2rem;
+}
+
+.faq-item {
+  border-top: 1px solid var(--border-strong);
+  padding-top: 1.25rem;
+}
+
+.faq-item h3 {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  margin: 0 0 0.5rem;
+}
+
+.faq-item p {
+  margin: 0;
+  color: var(--ink-secondary);
+  max-width: 72ch;
+}
+
+.service-cta-band {
+  background-color: var(--bg-ink);
+  color: var(--ink-on-dark);
+  padding-block: clamp(3.5rem, 6vw, 5rem);
+  border-bottom: 1px solid var(--border-dark);
+}
+
+.service-cta-inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2rem;
+}
+
+.service-cta-inner h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+  margin: 0.5rem 0 0;
+}
+
+@media (max-width: 900px) {
+  .service-two-col {
+    grid-template-columns: 1fr;
+  }
+}
   html { scroll-behavior: auto; }
   .ticker-track { animation: none; }
   .reveal,
@@ -1209,6 +1426,11 @@ textarea {
 }
 
 @media (max-width: 720px) {
+  .site-header {
+    backdrop-filter: none;
+    background-color: var(--bg-paper);
+  }
+
   .primary-nav {
     display: none;
   }
