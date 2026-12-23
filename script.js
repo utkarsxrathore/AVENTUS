@@ -627,6 +627,23 @@
         ...rows.map(([k, v]) => `${k}: ${v}`),
       ].join('\n');
 
+      /* Send brief to hello@theaventus.com via FormSubmit (static-site compatible) */
+      fetch('https://formsubmit.co/ajax/hello@theaventus.com', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          _subject: `New AVENTUS Project Brief (${refId}) — ${companyVal}`,
+          name: nameVal,
+          email: emailVal,
+          company: companyVal,
+          timeline: timelineVal,
+          capabilities: selectedServices.join(', '),
+          message: notesVal,
+        }),
+      }).catch(() => {
+        /* Receipt still displays locally if offline */
+      });
+
       form.hidden = true;
       receipt.hidden = false;
       receipt.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
