@@ -65,6 +65,83 @@
   const prefersReducedMotion =
     window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* ------------------------------------------------------------------------
+     2b. Inertial Smooth Scrolling & Offset Anchor Navigation
+     ------------------------------------------------------------------------ */
+  if (!prefersReducedMotion) {
+    let targetY = window.scrollY || window.pageYOffset || 0;
+    let currentY = targetY;
+    let isAnimatingScroll = false;
+    const LERP_FACTOR = 0.11;
+
+    function getMaxScroll() {
+      return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    }
+
+    function stepSmoothScroll() {
+      const diff = targetY - currentY;
+      if (Math.abs(diff) < 0.5) {
+        currentY = targetY;
+        window.scrollTo(0, currentY);
+        isAnimatingScroll = false;
+        return;
+      }
+
+      currentY += diff * LERP_FACTOR;
+      window.scrollTo(0, currentY);
+      window.requestAnimationFrame(stepSmoothScroll);
+    }
+
+    function startSmoothScroll(nextTargetY) {
+      targetY = Math.min(getMaxScroll(), Math.max(0, nextTargetY));
+      if (!isAnimatingScroll) {
+        currentY = window.scrollY || window.pageYOffset || 0;
+        isAnimatingScroll = true;
+        window.requestAnimationFrame(stepSmoothScroll);
+      }
+    }
+
+    window.addEventListener(
+      'wheel',
+      (event) => {
+        if (event.ctrlKey) return;
+        const target = event.target;
+        if (target && target.closest && target.closest('textarea, select')) return;
+
+        event.preventDefault();
+        const multiplier = event.deltaMode === 1 ? 32 : event.deltaMode === 2 ? window.innerHeight : 1;
+        startSmoothScroll(targetY + event.deltaY * multiplier);
+      },
+      { passive: false }
+    );
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!isAnimatingScroll) {
+          const y = window.scrollY || window.pageYOffset || 0;
+          targetY = y;
+          currentY = y;
+        }
+      },
+      { passive: true }
+    );
+
+    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+      anchor.addEventListener('click', (event) => {
+        const href = anchor.getAttribute('href');
+        if (!href || href === '#') return;
+        const dest = document.querySelector(href);
+        if (!dest) return;
+
+        event.preventDefault();
+        const headerOffset = href === '#top' ? 0 : 74;
+        const destTop = dest.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) - headerOffset;
+        startSmoothScroll(destTop);
+      });
+    });
+  }
+
   const revealNodes = document.querySelectorAll('.reveal');
   if (!prefersReducedMotion && 'IntersectionObserver' in window && revealNodes.length > 0) {
     const observer = new IntersectionObserver(
@@ -118,6 +195,9 @@
 
   let scrollTickPending = false;
 
+  const hasFinePointer =
+    window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
   function updateScrollEffects() {
     scrollTickPending = false;
     const scrollY = window.scrollY || window.pageYOffset || 0;
@@ -132,7 +212,13 @@
       siteHeader.classList.toggle('is-scrolled', scrollY > 24);
     }
 
-    if (prefersReducedMotion) return;
+    if (prefersReducedMotion || !hasFinePointer || window.innerWidth <= 768) {
+      if (heroParallaxEl) {
+        heroParallaxEl.style.removeProperty('--hero-shift');
+        heroParallaxEl.style.removeProperty('--hero-opacity');
+      }
+      return;
+    }
 
     if (heroParallaxEl) {
       const clampedHero = Math.min(scrollY, 640);
@@ -165,9 +251,6 @@
   updateScrollEffects();
 
   /* Subtle magnetic hover pull on CTA buttons (desktop fine pointers only) */
-  const hasFinePointer =
-    window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-
   if (!prefersReducedMotion && hasFinePointer) {
     document.querySelectorAll('.btn').forEach((btn) => {
       btn.addEventListener('mousemove', (event) => {
@@ -184,83 +267,104 @@
   }
 
   /* ------------------------------------------------------------------------
-     4. Capabilities / Discipline Dossier Switcher
+     4. Capabilities / Service Dossier Switcher
      ------------------------------------------------------------------------ */
   const DISCIPLINES = {
     strategy: {
-      index: 'DISCIPLINE 01 / 05',
+      index: 'SERVICE 01 / 06',
       cadence: '4–6 WEEKS',
-      title: 'Brand Strategy & Positioning',
+      title: 'Brand Strategy & Identity',
       summary:
-        'Before a single frame is shot or headline written, we uncover the cultural tension your brand alone can own—defining voice, category wedge, and messaging architecture.',
+        'We define how your business looks, sounds, and stands apart—covering brand positioning, visual identity design, messaging strategy, and complete brand guidelines.',
       deliverables: [
-        'Competitive & Cultural Audit',
-        'Brand Platform & Manifesto',
-        'Audience Segmentation & Jobs-to-be-Done',
-        'Verbal Identity & Tone Playbook',
+        'Brand Positioning & Market Audit',
+        'Visual Identity & Logo Systems',
+        'Brand Voice & Messaging Playbook',
+        'Rebranding & Launch Rollout',
       ],
-      fit: 'Series A–C scale-ups preparing for category expansion, or legacy leaders executing a decisive market repositioning.',
+      fit: 'New businesses launching in Ranchi or across India, and established companies ready for a sharper rebrand.',
       serviceValue: 'Brand Strategy',
+      pageHref: 'brand-strategy/',
     },
     campaigns: {
-      index: 'DISCIPLINE 02 / 05',
+      index: 'SERVICE 02 / 06',
       cadence: '6–10 WEEKS',
-      title: 'Integrated Campaigns',
+      title: 'Creative Advertising & Campaigns',
       summary:
-        'Big creative platforms built to travel effortlessly from outdoor billboards and connected TV to social feeds and retail moments—without losing strategic coherence.',
+        'Integrated advertising campaigns engineered to capture attention across outdoor hoardings, print, digital video, and brand launches.',
       deliverables: [
         'Hero Campaign Concept & Key Visuals',
-        'Out-of-Home & Print Takeovers',
-        'Social & Creator Launch Playbook',
-        'Campaign Rollout Sequencing',
+        'Out-of-Home & Print Advertising',
+        'Product Launch Campaign Strategy',
+        'Multi-Channel Rollout Planning',
       ],
-      fit: 'Flagship product launches, seasonal brand moments, and high-visibility market entries.',
-      serviceValue: 'Integrated Campaigns',
-    },
-    direction: {
-      index: 'DISCIPLINE 03 / 05',
-      cadence: '4–8 WEEKS',
-      title: 'Creative Direction & Film',
-      summary:
-        'Editorial photography, commercial film, 3D motion, and tactile print systems directed in-house with our curated roster of directors and visual artists.',
-      deliverables: [
-        'Commercial Film & Hero Anthems',
-        'Art Direction & Editorial Shoots',
-        'Sonic & Motion Identity Systems',
-        'Post-Production & Cutdowns',
-      ],
-      fit: 'Brands seeking unmistakable visual craft that breaks out of generic stock-template feeds.',
-      serviceValue: 'Creative Direction & Film',
-    },
-    media: {
-      index: 'DISCIPLINE 04 / 05',
-      cadence: 'ONGOING / SPRINT',
-      title: 'Media Architecture & Growth',
-      summary:
-        'We connect creative velocity with channel intelligence—structuring paid social, OOH, audio, and search investments around incrementality rather than vanity clicks.',
-      deliverables: [
-        'Full-Funnel Channel & Budget Mix',
-        'OOH & Linear/CTV Media Buying',
-        'Creative Testing Matrix & Iteration',
-        'Incrementality & Brand Lift Reporting',
-      ],
-      fit: 'Growth-stage brands scaling beyond $50k/mo media spend who want creative and media under one roof.',
-      serviceValue: 'Media & Growth',
+      fit: 'Brands preparing for flagship launches, market expansion, or high-visibility seasonal advertising campaigns.',
+      serviceValue: 'Creative Advertising',
+      pageHref: 'advertising/',
     },
     digital: {
-      index: 'DISCIPLINE 05 / 05',
-      cadence: '5–9 WEEKS',
-      title: 'Digital & Experiential',
+      index: 'SERVICE 03 / 06',
+      cadence: '4–8 WEEKS',
+      title: 'Digital Marketing Services',
       summary:
-        'Interactive campaign microsites, flagship digital brand worlds, and physical pop-up activations designed to turn passive impressions into memorable participation.',
+        'Full-funnel online marketing built around your business goals—uniting search visibility, digital advertising, landing experiences, and conversion tracking.',
       deliverables: [
-        'Campaign Microsites & Launch Hubs',
-        'Interactive Editorial Experiences',
-        'Pop-Up & Retail Spatial Concepts',
-        'Design Systems & Front-End Build',
+        'Digital Marketing Strategy & Roadmap',
+        'Search & Landing Page Optimization',
+        'Multi-Channel Funnel Architecture',
+        'Analytics & Conversion Reporting',
       ],
-      fit: 'Launches requiring a dedicated digital destination or real-world cultural activation.',
-      serviceValue: 'Digital & Experiential',
+      fit: 'Growing businesses in Jharkhand and across India seeking a reliable, measurable digital marketing partner.',
+      serviceValue: 'Digital Marketing',
+      pageHref: 'digital-marketing/',
+    },
+    social: {
+      index: 'SERVICE 04 / 06',
+      cadence: 'MONTHLY RETAINER',
+      title: 'Social Media Management',
+      summary:
+        'Consistent, high-craft Instagram management and social media marketing that builds real brand equity, community engagement, and inbound enquiries.',
+      deliverables: [
+        'Instagram & Social Content Strategy',
+        'Monthly Editorial Calendar & Copywriting',
+        'Grid Design, Stories & Community Care',
+        'Creator Collaborations & Growth Audits',
+      ],
+      fit: 'Hospitality, retail, D2C, real estate, and modern businesses wanting a strong, consistent social presence.',
+      serviceValue: 'Social Media Management',
+      pageHref: 'social-media/',
+    },
+    content: {
+      index: 'SERVICE 05 / 06',
+      cadence: '2–5 WEEKS',
+      title: 'Content & Video Production',
+      summary:
+        'Commercial video production, Reels creation, and brand photography directed in-house so every visual asset looks unmistakable and earns attention.',
+      deliverables: [
+        'Commercial Video & Brand Films',
+        'Instagram Reels & Short-Form Video',
+        'Product & Architectural Photography',
+        'Editing, Motion Graphics & Cutdowns',
+      ],
+      fit: 'Brands tired of generic templates that want original video and photography built for modern feeds.',
+      serviceValue: 'Content & Video Production',
+      pageHref: 'content-production/',
+    },
+    media: {
+      index: 'SERVICE 06 / 06',
+      cadence: 'ONGOING / SPRINT',
+      title: 'Performance Marketing & Paid Ads',
+      summary:
+        'High-ROI paid advertising across Google Ads and Meta Ads (Facebook & Instagram), pairing sharp ad creative with rigorous lead and revenue tracking.',
+      deliverables: [
+        'Google Ads Search & Display Campaigns',
+        'Meta Ads (Facebook & Instagram) Funnels',
+        'Ad Creative Testing & Landing Alignment',
+        'ROAS, CPL & Attribution Reporting',
+      ],
+      fit: 'Businesses ready to turn ad spend into predictable leads, admissions, bookings, or D2C sales.',
+      serviceValue: 'Performance Marketing',
+      pageHref: 'performance-marketing/',
     },
   };
 
@@ -272,6 +376,7 @@
   const dossierDeliverables = document.getElementById('dossier-deliverables');
   const dossierFit = document.getElementById('dossier-fit');
   const addToBriefBtn = document.getElementById('add-to-brief-btn');
+  const dossierPageLink = document.getElementById('dossier-page-link');
   const dossierAddedStatus = document.getElementById('dossier-added-status');
 
   let activeDisciplineKey = 'strategy';
@@ -321,6 +426,7 @@
     if (dossierTitle) dossierTitle.textContent = data.title;
     if (dossierSummary) dossierSummary.textContent = data.summary;
     if (dossierFit) dossierFit.textContent = data.fit;
+    if (dossierPageLink && data.pageHref) dossierPageLink.setAttribute('href', data.pageHref);
 
     if (dossierDeliverables) {
       dossierDeliverables.textContent = '';
